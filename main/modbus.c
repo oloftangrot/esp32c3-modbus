@@ -1,4 +1,5 @@
 #include "app.h"
+#include "registers.h"
 #include "sdkconfig.h"
 #include "esp_log.h"
 #include "esp_err.h"
@@ -9,9 +10,6 @@
 #include <stdint.h>
 #include <string.h>
 #include <errno.h>
-#define NREG 32
-static uint16_t holding[NREG] = { 0x1234, 0x5678 };
-static const uint16_t input[NREG] = { 0x0200, 0x1234, 0x5678 };
 static uint16_t get16(const uint8_t *p) { return ((uint16_t)p[0] << 8) | p[1]; }
 static void put16(uint8_t *p, uint16_t v) { p[0] = v >> 8; p[1] = v; }
 static size_t exception(uint8_t *out, uint8_t fc, uint8_t code)
@@ -23,20 +21,22 @@ static size_t process(const uint8_t *p, size_t n, uint8_t *out)
     if (n < 5 || (fc != 16 && n != 5)) return exception(out, fc, 3);
     unsigned a = get16(p+1), q = get16(p+3);
     if (fc == 6) {
-        if (a >= NREG) return exception(out, fc, 2);
-        holding[a] = q; memcpy(out, p, 5); return 5;
-    }
-    if (!q || q > (fc == 16 ? 123 : 125)) return exception(out, fc, 3);
-    if (fc == 16 && (n < 6 || p[5] != 2*q || n != 6+2*q))
-        return exception(out, fc, 3);
-    if (a >= NREG || q > NREG-a) return exception(out, fc, 2);
-    if (fc == 16) {
-        for (unsigned i=0; i<q; ++i) holding[a+i] = get16(p+6+2*i);
+        uint16_t value = q;
+        if (!registers_write(a,1,&value)) return exception(out,fc,2);
         memcpy(out,p,5); return 5;
     }
-    const uint16_t *regs = fc == 3 ? holding : input;
+    if (!q || q > (fc == 16 ? 123 : 125)) return exception(out,fc,3);
+    if (fc == 16 && (n < 6 || p[5] != 2*q || n != 6+2*q))
+        return exception(out,fc,3);
+    uint16_t regs[125];
+    if (fc == 16) {
+        for (unsigned i=0; i<q; ++i) regs[i] = get16(p+6+2*i);
+        if (!registers_write(a,q,regs)) return exception(out,fc,2);
+        memcpy(out,p,5); return 5;
+    }
+    if (!registers_read(a,q,regs)) return exception(out,fc,2);
     out[0]=fc; out[1]=2*q;
-    for (unsigned i=0; i<q; ++i) put16(out+2+2*i,regs[a+i]);
+    for (unsigned i=0; i<q; ++i) put16(out+2+2*i,regs[i]);
     return 2+2*q;
 }
 static bool transfer(int fd, uint8_t *p, size_t n, bool tx)

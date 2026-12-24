@@ -1,6 +1,6 @@
 # ESP32-C3 Modbus TCP bridge
 
-Version 0.2.1 — W5500 initialization failure cleanup; build and hardware validation pending.
+Version 0.3.0 — Thermia register emulation over Modbus TCP; build and hardware validation pending.
 
 ESP32-C3 Mini + WIZnet W5500 over SPI. DHCP, UART0 logging, status LED and Modbus TCP (502). Static IP and I2C slave are deferred. I2C pins are reserved, not driven.
 
@@ -35,7 +35,9 @@ Existing sdkconfig may retain 2 MB: select 4 MB flash in menuconfig. Verify actu
     python3 tools/modbus_test.py --host 192.168.2.235 read
     python3 tools/modbus_test.py --host 192.168.2.235 test
 
-Replace IP as needed. Port 502. Zero-based addresses 0–31 in each table. Holding registers 0/1 start at 0x1234/0x5678, others zero; FC03/06/16. Input registers 0–2 are 0x0200, 0x1234, 0x5678, others zero; FC04. Writes are volatile. Unit ID echoed, not filtered. One active client at a time, 10 s socket timeout. No authentication: trusted LAN only. Test writes and restores holding registers 10–12.
+Replace IP as needed. Port 502. Zero-based addresses match Thermia raw register addresses. FC03 and FC04 expose the same 94-register RAM table; FC06/16 modify synthetic values only. All other addresses (including six excluded service/reset/display addresses) return exception 02; a multi-register operation crossing a gap is rejected in full. Values are raw 16-bit words, signed values use two's complement. Writes are volatile. Unit ID echoed, not filtered. One active client at a time, 10 s socket timeout. No authentication: trusted LAN only. Test writes and restores registers 0x05–0x07; also tests rejected writes crossing a gap. Run with --defaults immediately after reboot to verify all synthetic defaults.
+
+Register source: [Thermia register map](https://github.com/oloftangrot/esp32h2-zigbee-thermia/blob/main/docs/register_map.csv) (blob 3ac88d5ebd73db72abea1263229815aa73667a7b90848b4ba15d575261dcfa14); copied to docs/register_map.csv. Defaults cross-checked against Arduino simulator register_defaults.h (blob dba3124d98cfa201ae0cb729c721cc2bd63287d3b260c8eb67ca16d6c345b4a1). All 94 unique known_poll=yes addresses included; aliases share a word. Values and meanings are not verified on the actual pump. No I2C traffic in this version. SPI remains 10 MHz by default; do not increase for this wiring.
 
 ## v0.1.0 validation (2026-12-24)
 
@@ -51,7 +53,11 @@ On MAC/PHY allocation or driver-install failure, delete owned MAC and PHY object
 
 Retest with power off, disconnect all W5500 wires, then power up. Expect W5500 init failure, resources released log, fast red LED, no repeated truncated-frame errors and no reboot. Reconnect with power off and repeat normal Modbus test and cable reconnect test.
 
+## v0.2.1 validation
+
+Owner confirmed missing W5500 reports invalid version and resources released, with no recurring errors in supplied log; normal operation restored after reconnect. Fast red LED not separately confirmed.
+
 ## Roadmap
 
-- v0.3: I2C slave and shared register table
-- v0.4: concurrent access and stability testing
+- v0.3: shared Thermia register table and Modbus emulation (implemented)
+- v0.4: C3 I2C slave at 0x2E, Arduino UNO master, receive raw register values and track validity; concurrency and stability testing. No pump control.

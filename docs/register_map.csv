@@ -1,0 +1,132 @@
+address,name,kind,raw_type,mask,known_poll,sim_default,pump_status,source,unit_candidate,notes
+0x00,temp_outdoor,measurement,int16,,yes,-4,untested,esphome-thermia;ThermIQ_HA,,
+0x01,temp_indoor,measurement,int16,,yes,21,untested,esphome-thermia;ThermIQ_HA,,
+0x02,temp_indoor_tenths,measurement,uint16,,yes,4,untested,esphome-thermia;ThermIQ_HA,,
+0x03,temp_indoor_target,measurement,int16,,yes,22,untested,esphome-thermia;ThermIQ_HA,,
+0x04,temp_indoor_target_tenths,measurement,uint16,,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x05,temp_supply,measurement,int16,,yes,38,untested,esphome-thermia;ThermIQ_HA,,
+0x06,temp_return,measurement,int16,,yes,31,untested,esphome-thermia;ThermIQ_HA,,
+0x07,temp_hotwater,measurement,int16,,yes,52,untested,esphome-thermia;ThermIQ_HA,,
+0x08,temp_brine_out,measurement,int16,,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x09,temp_brine_in,measurement,int16,,yes,3,untested,esphome-thermia;ThermIQ_HA,,
+0x0A,temp_cooling,measurement,int16,,yes,18,untested,esphome-thermia;ThermIQ_HA,,
+0x0B,temp_supply_shunt,measurement,int16,,yes,35,untested,esphome-thermia;ThermIQ_HA,,
+0x0C,current,measurement,int16,,yes,7,untested,esphome-thermia;ThermIQ_HA,,
+0x0D,aux_3kw,bitmap,bitmap16,0x0001,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x0D,aux_6kw,bitmap,bitmap16,0x0002,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x0E,temp_supply_target,measurement,int16,,yes,40,untested,esphome-thermia;ThermIQ_HA,,
+0x0F,temp_supply_shunt_target,measurement,int16,,yes,35,untested,esphome-thermia;ThermIQ_HA,,
+0x10,aux1_heating,bitmap,bitmap16,0x0080,yes,7,untested,esphome-thermia;ThermIQ_HA,,
+0x10,aux2_heating,bitmap,bitmap16,0x0010,yes,7,untested,esphome-thermia;ThermIQ_HA,,
+0x10,brine_pump,bitmap,bitmap16,0x0001,yes,7,untested,esphome-thermia;ThermIQ_HA,,
+0x10,compressor,bitmap,bitmap16,0x0002,yes,7,untested,esphome-thermia;ThermIQ_HA,,
+0x10,hotwater_production,bitmap,bitmap16,0x0008,yes,7,untested,esphome-thermia;ThermIQ_HA,,
+0x10,supply_pump,bitmap,bitmap16,0x0004,yes,7,untested,esphome-thermia;ThermIQ_HA,,
+0x10,shunt_1_negative,bitmap,bitmap16,0x0020,yes,7,untested,ThermIQ_HA,,Mask meaning not verified on target
+0x10,shunt_1_positive,bitmap,bitmap16,0x0040,yes,7,untested,ThermIQ_HA,,Mask meaning not verified on target
+0x11,alarm,bitmap,bitmap16,0x0040,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x11,shunt_2_negative,bitmap,bitmap16,0x0001,yes,0,untested,ThermIQ_HA,,Mask meaning not verified on target
+0x11,shunt_2_positive,bitmap,bitmap16,0x0002,yes,0,untested,ThermIQ_HA,,Mask meaning not verified on target
+0x11,cooling_shunt_negative,bitmap,bitmap16,0x0004,yes,0,untested,ThermIQ_HA,,Mask meaning not verified on target
+0x11,cooling_shunt_positive,bitmap,bitmap16,0x0008,yes,0,untested,ThermIQ_HA,,Mask meaning not verified on target
+0x11,active_cooling_on,bitmap,bitmap16,0x0010,yes,0,untested,ThermIQ_HA,,Mask meaning not verified on target
+0x11,passive_cooling_on,bitmap,bitmap16,0x0020,yes,0,untested,ThermIQ_HA,,Mask meaning not verified on target
+0x12,pwm_output,measurement,uint16,,yes,45,untested,ThermIQ_HA;ThermIQ_C14,percent,Meaning and scaling not verified on target
+0x13,alarm_brine_flow,bitmap,bitmap16,0x0008,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x13,alarm_brine_temperature,bitmap,bitmap16,0x0010,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x13,alarm_high_pressure,bitmap,bitmap16,0x0001,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x13,alarm_low_pressure,bitmap,bitmap16,0x0002,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x13,alarm_motor_breaker,bitmap,bitmap16,0x0004,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x14,alarm_hotwater_sensor,bitmap,bitmap16,0x0008,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x14,alarm_indoor_sensor,bitmap,bitmap16,0x0010,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x14,alarm_outdoor_sensor,bitmap,bitmap16,0x0001,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x14,alarm_overheating,bitmap,bitmap16,0x0040,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x14,alarm_phase_order,bitmap,bitmap16,0x0020,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x14,alarm_return_sensor,bitmap,bitmap16,0x0004,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x14,alarm_supply_sensor,bitmap,bitmap16,0x0002,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x15,demand_1,measurement,int16,,yes,1,untested,ThermIQ_HA;ThermIQ_C14,raw,Meaning and scaling not verified on target
+0x16,demand_2,measurement,int16,,yes,0,untested,ThermIQ_HA;ThermIQ_C14,raw,Meaning and scaling not verified on target
+0x17,temp_hot_gas,measurement,int16,,yes,75,untested,esphome-thermia;ThermIQ_HA,,
+0x18,temp_hotwater_supply,measurement,int16,,yes,55,untested,esphome-thermia;ThermIQ_HA,,
+0x19,integral,measurement,int16,,yes,-120,untested,esphome-thermia;ThermIQ_HA,,
+0x1A,integral_1_step,measurement,int16,,yes,0,untested,ThermIQ_HA;ThermIQ_C14,raw,Meaning and scaling not verified on target
+0x1B,defrost_time,measurement,uint16,,yes,0,untested,ThermIQ_HA;ThermIQ_C14,10s,Meaning and scaling not verified on target
+0x1C,time_until_start,measurement,uint16,,yes,3,untested,ThermIQ_HA;ThermIQ_C14,min,Meaning and scaling not verified on target
+0x1D,sw_version,measurement,int16,,yes,123,untested,esphome-thermia;ThermIQ_HA,,
+0x1E,supply_pump_speed,measurement,int16,,yes,60,untested,esphome-thermia;ThermIQ_HA,,
+0x1F,brine_pump_speed,measurement,int16,,yes,80,untested,esphome-thermia;ThermIQ_HA,,
+0x20,status_3,measurement,uint16,,yes,0,untested,ThermIQ_HA;ThermIQ_C14,raw,Unknown status bit meanings
+0x32,setting_indoor_temp,setting,int16,,yes,21,untested,esphome-thermia;ThermIQ_HA,,
+0x33,setting_main_mode,setting,enum16,,yes,1,untested,esphome-thermia;ThermIQ_HA,,
+0x34,setting_curve_slope,setting,int16,,yes,40,untested,esphome-thermia;ThermIQ_HA,,
+0x35,setting_curve_min,setting,int16,,yes,15,untested,esphome-thermia;ThermIQ_HA,,
+0x36,setting_curve_max,setting,int16,,yes,55,untested,esphome-thermia;ThermIQ_HA,,
+0x37,setting_curve_offset_p5,setting,int16,,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x38,setting_curve_offset_0,setting,int16,,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x39,setting_curve_offset_n5,setting,int16,,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x3A,setting_heating_stop_temp,setting,int16,,yes,17,untested,esphome-thermia;ThermIQ_HA,,
+0x3B,temperature_reduction,setting,int16,,yes,2,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x3C,setting_room_factor,setting,int16,,yes,0,untested,esphome-thermia;ThermIQ_HA,,
+0x3D,curve_2_slope,setting,int16,,yes,35,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x3E,curve_2_min,setting,int16,,yes,15,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x3F,curve_2_max,setting,int16,,yes,50,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x40,curve_2_target,setting,int16,,yes,35,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x41,curve_2_actual,setting,int16,,yes,32,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x42,outdoor_stop_t,setting,int16,,yes,20,untested,ThermIQ_HA;ThermIQ_C14,C,ThermIQ describes inverse sign; retain raw until verified
+0x43,pressure_pipe_limit,setting,int16,,yes,120,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x44,setting_hotwater_start_temp,setting,int16,,yes,45,untested,esphome-thermia;ThermIQ_HA,,
+0x45,hotwater_runtime_limit,setting,uint16,,yes,30,untested,ThermIQ_HA;ThermIQ_C14,min,Meaning and scaling not verified on target
+0x46,heatpump_runtime_limit,setting,uint16,,yes,20,untested,ThermIQ_HA;ThermIQ_C14,min,Meaning and scaling not verified on target
+0x47,legionella_interval,setting,uint16,,yes,7,untested,ThermIQ_HA;ThermIQ_C14,days,Meaning and scaling not verified on target
+0x48,legionella_stop_temp,setting,int16,,yes,60,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x49,integral_1_limit,setting,int16,,yes,-60,untested,ThermIQ_HA;ThermIQ_C14,Cmin,Meaning and scaling not verified on target
+0x4A,integral_1_hysteresis,setting,int16,,yes,10,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x4B,returnline_max,setting,int16,,yes,55,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x4C,start_interval_min,setting,uint16,,yes,20,untested,ThermIQ_HA;ThermIQ_C14,min,Meaning and scaling not verified on target
+0x4D,brine_min,setting,int16,,yes,-10,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x4E,cooling_target,setting,int16,,yes,18,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x4F,integral_2_limit,setting,int16,,yes,60,untested,ThermIQ_HA;ThermIQ_C14,10Cmin,Meaning and scaling not verified on target
+0x50,integral_2_hysteresis,setting,int16,,yes,10,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x51,setting_max_electric_steps,setting,int16,,yes,2,untested,esphome-thermia;ThermIQ_HA,,
+0x52,setting_max_current,setting,int16,,yes,16,untested,esphome-thermia;ThermIQ_HA,,
+0x53,shunt_time,setting,uint16,,yes,60,untested,ThermIQ_HA;ThermIQ_C14,s,Meaning and scaling not verified on target
+0x54,setting_hotwater_stop_temp,setting,int16,,yes,55,untested,esphome-thermia;ThermIQ_HA,,
+0x55,manual_test_mode,excluded,,,no,,untested,ThermIQ_HA;ThermIQ_C14,,Excluded from all firmware requests and simulator responses
+0x56,alarm_off_service,excluded,,,no,,untested,ThermIQ_HA;ThermIQ_C14,,Excluded from all firmware requests and simulator responses
+0x57,language,setting,enum16,,yes,0,untested,ThermIQ_HA;ThermIQ_C14,raw,Meaning and scaling not verified on target
+0x58,service_phase,excluded,,,no,,untested,ThermIQ_HA;ThermIQ_C14,,Excluded from all firmware requests and simulator responses
+0x59,factory_reset,excluded,,,no,,untested,ThermIQ_HA;ThermIQ_C14,,Excluded from all firmware requests and simulator responses
+0x5A,counter_reset,excluded,,,no,,untested,ThermIQ_HA;ThermIQ_C14,,Excluded from all firmware requests and simulator responses
+0x5B,outdoor_sensor_offset,setting,int16,,yes,0,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x5C,supply_sensor_offset,setting,int16,,yes,0,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x5D,return_sensor_offset,setting,int16,,yes,0,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x5E,hotwater_sensor_offset,setting,int16,,yes,0,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x5F,brine_in_sensor_offset,setting,int16,,yes,0,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x60,brine_out_sensor_offset,setting,int16,,yes,0,untested,ThermIQ_HA;ThermIQ_C14,C,Meaning and scaling not verified on target
+0x61,heating_system_type,setting,enum16,,yes,4,untested,ThermIQ_HA;ThermIQ_C14,raw,Meaning and scaling not verified on target
+0x62,option_phase_measurement,bitmap,bitmap16,0x0001,yes,0,untested,ThermIQ_HA,,Mask meaning not verified on target
+0x62,option_2,bitmap,bitmap16,0x0002,yes,0,untested,ThermIQ_HA,,Mask meaning not verified on target
+0x62,option_hgw,bitmap,bitmap16,0x0004,yes,0,untested,ThermIQ_HA,,Mask meaning not verified on target
+0x62,option_option_4,bitmap,bitmap16,0x0008,yes,0,untested,ThermIQ_HA,,Mask meaning not verified on target
+0x62,option_option_5,bitmap,bitmap16,0x0010,yes,0,untested,ThermIQ_HA,,Mask meaning not verified on target
+0x62,option_option_6,bitmap,bitmap16,0x0020,yes,0,untested,ThermIQ_HA,,Mask meaning not verified on target
+0x62,option_optimum,bitmap,bitmap16,0x0040,yes,0,untested,ThermIQ_HA,,Mask meaning not verified on target
+0x62,option_flow_guard,bitmap,bitmap16,0x0080,yes,0,untested,ThermIQ_HA,,Mask meaning not verified on target
+0x63,internal_logging_interval,setting,uint16,,yes,1,untested,ThermIQ_HA;ThermIQ_C14,min,Meaning and scaling not verified on target
+0x64,brine_pump_runout,setting,uint16,,yes,6,untested,ThermIQ_HA;ThermIQ_C14,10s,Meaning and scaling not verified on target
+0x65,brine_pump_runin,setting,uint16,,yes,6,untested,ThermIQ_HA;ThermIQ_C14,10s,Meaning and scaling not verified on target
+0x66,legionella_enabled,setting,enum16,,yes,1,untested,ThermIQ_HA;ThermIQ_C14,raw,Meaning and scaling not verified on target
+0x67,legionella_duration,setting,uint16,,yes,1,untested,ThermIQ_HA;ThermIQ_C14,h,Meaning and scaling not verified on target
+0x68,runtime_compressor,measurement,uint16,,yes,64270,untested,esphome-thermia;ThermIQ_HA,,
+0x69,compressor_runtime_fraction,measurement,uint16,,yes,128,untested,ThermIQ_HA;ThermIQ_C14,raw,Candidate fractional time (1/256 hour); retain raw until verified
+0x6A,runtime_aux_3kw,measurement,uint16,,yes,200,untested,esphome-thermia;ThermIQ_HA,,
+0x6B,aux_3kw_runtime_fraction,measurement,uint16,,yes,16,untested,ThermIQ_HA;ThermIQ_C14,raw,Candidate fractional time (1/256 hour); retain raw until verified
+0x6C,runtime_hotwater,measurement,uint16,,yes,1200,untested,esphome-thermia;ThermIQ_HA,,
+0x6D,hotwater_runtime_fraction,measurement,uint16,,yes,64,untested,ThermIQ_HA;ThermIQ_C14,raw,Candidate fractional time (1/256 hour); retain raw until verified
+0x6E,runtime_passive_cooling,measurement,uint16,,yes,0,untested,ThermIQ_HA;ThermIQ_C14,h,Meaning and scaling not verified on target
+0x6F,passive_cooling_runtime_fraction,measurement,uint16,,yes,0,untested,ThermIQ_HA;ThermIQ_C14,raw,Candidate fractional time (1/256 hour); retain raw until verified
+0x70,runtime_active_cooling,measurement,uint16,,yes,0,untested,ThermIQ_HA;ThermIQ_C14,h,Meaning and scaling not verified on target
+0x71,active_cooling_runtime_fraction,measurement,uint16,,yes,0,untested,ThermIQ_HA;ThermIQ_C14,raw,Candidate fractional time (1/256 hour); retain raw until verified
+0x72,runtime_aux_6kw,measurement,uint16,,yes,300,untested,esphome-thermia;ThermIQ_HA,,
+0x73,aux_6kw_runtime_fraction,measurement,uint16,,yes,32,untested,ThermIQ_HA;ThermIQ_C14,raw,Candidate fractional time (1/256 hour); retain raw until verified
+0x74,graph_display_offset,excluded,,,no,,untested,ThermIQ_HA;ThermIQ_C14,,Excluded from all firmware requests and simulator responses

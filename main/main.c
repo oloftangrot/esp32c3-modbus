@@ -2,7 +2,7 @@
 #include "esp_log.h"
 void app_main(void)
 {
-    ESP_LOGI("app", "ESP32-C3 Ethernet prototype v0.1.0");
+    ESP_LOGI("app", "ESP32-C3 Modbus TCP v0.2.0");
     status_led_start();
     ethernet_start();
 }

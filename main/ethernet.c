@@ -12,15 +12,18 @@
 #include "driver/gpio.h"
 static const char *TAG = "ethernet";
 static bool test_started;
+static bool link_up;
 static void eth_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     switch (id) {
     case ETHERNET_EVENT_CONNECTED:
+        link_up = true;
         ESP_LOGI(TAG, "Link up");
         status_led_set(1);
         break;
     case ETHERNET_EVENT_DISCONNECTED:
     case ETHERNET_EVENT_STOP:
+        link_up = false;
         ESP_LOGI(TAG, "Link down");
         status_led_set(0);
         break;
@@ -30,7 +33,7 @@ static void eth_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 static void ip_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     if (id == IP_EVENT_ETH_LOST_IP) {
-        status_led_set(1);
+        status_led_set(link_up ? 1 : 0);
         ESP_LOGW(TAG, "IP lost");
         return;
     }
@@ -38,7 +41,7 @@ static void ip_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     ESP_LOGI(TAG, "IP: " IPSTR " mask: " IPSTR " gateway: " IPSTR,
         IP2STR(&e->ip_info.ip), IP2STR(&e->ip_info.netmask), IP2STR(&e->ip_info.gw));
     status_led_set(2);
-    if (!test_started) { tcp_test_start(); test_started = true; }
+    if (!test_started) { modbus_start(); test_started = true; }
 }
 void ethernet_start(void)
 {
@@ -67,10 +70,11 @@ void ethernet_start(void)
     pc.reset_gpio_num = CONFIG_APP_RESET;
     esp_eth_mac_t *mac = esp_eth_mac_new_w5500(&wc, &mc);
     esp_eth_phy_t *phy = esp_eth_phy_new_w5500(&pc);
-    ESP_ERROR_CHECK(mac && phy ? ESP_OK : ESP_ERR_NO_MEM);
+    if (!mac || !phy) { ESP_LOGE(TAG, "W5500 allocation failed"); status_led_set(3); return; }
     esp_eth_config_t cfg = ETH_DEFAULT_CONFIG(mac, phy);
     esp_eth_handle_t eth = NULL;
-    ESP_ERROR_CHECK(esp_eth_driver_install(&cfg, &eth));
+    err = esp_eth_driver_install(&cfg, &eth);
+    if (err != ESP_OK) { ESP_LOGE(TAG, "W5500 init failed: %s", esp_err_to_name(err)); status_led_set(3); return; }
     uint8_t addr[6];
     ESP_ERROR_CHECK(esp_read_mac(addr, ESP_MAC_ETH));
     ESP_ERROR_CHECK(esp_eth_ioctl(eth, ETH_CMD_S_MAC_ADDR, addr));

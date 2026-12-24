@@ -48,10 +48,13 @@ config APP_SPI_MHZ
     int "SPI clock MHz"
     range 1 40
     default 10
-config APP_TEST_PORT
-    int "TCP diagnostic port"
-    range 1024 65535
-    default 1502
+config APP_MODBUS_PORT
+    int "Modbus TCP port"
+    range 1 65535
+    default 502
+config APP_LED_RGB
+    bool "WS2812 compatible RGB LED on LED GPIO"
+    default y
 config APP_LED_ACTIVE_LOW
     bool "LED active low"
     default y

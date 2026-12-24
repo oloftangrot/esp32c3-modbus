@@ -1,0 +1,2 @@
+# Reserved for v0.2; v0.1 uses only the standard library.
+pymodbus==3.8.6

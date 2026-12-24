@@ -1,0 +1,58 @@
+menu "Ethernet prototype"
+config APP_SCLK
+    int "SCLK GPIO"
+    range 0 21
+    default 4
+
+config APP_MISO
+    int "MISO GPIO"
+    range 0 21
+    default 5
+
+config APP_MOSI
+    int "MOSI GPIO"
+    range 0 21
+    default 6
+
+config APP_CS
+    int "CS GPIO"
+    range 0 21
+    default 7
+
+config APP_INT
+    int "INT GPIO"
+    range 0 21
+    default 3
+
+config APP_RESET
+    int "RESET GPIO"
+    range 0 21
+    default 10
+
+config APP_LED
+    int "LED GPIO"
+    range 0 21
+    default 8
+
+config APP_I2C_SDA
+    int "I2C_SDA GPIO"
+    range 0 21
+    default 0
+
+config APP_I2C_SCL
+    int "I2C_SCL GPIO"
+    range 0 21
+    default 1
+
+config APP_SPI_MHZ
+    int "SPI clock MHz"
+    range 1 40
+    default 10
+config APP_TEST_PORT
+    int "TCP diagnostic port"
+    range 1024 65535
+    default 1502
+config APP_LED_ACTIVE_LOW
+    bool "LED active low"
+    default y
+endmenu

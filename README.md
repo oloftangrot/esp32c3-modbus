@@ -1,6 +1,6 @@
 # ESP32-C3 Modbus TCP bridge
 
-Version 0.4.1 — I2C service timing diagnostics; build and retest pending.
+Version 0.4.2 — asynchronous I2C statistics logging; build and retest pending.
 
 ESP32-C3 Mini + WIZnet W5500 over SPI. DHCP, UART0 logging, status LED and Modbus TCP (502). Static IP deferred. I2C slave enabled by default; synthetic mode selectable.
 
@@ -85,3 +85,9 @@ For the specific bench level shifter, owner instructs not to connect a separate 
 ## v0.4.1 timing diagnostics
 
 Existing lifetime max_service retained. Additional service_2s line reports count, minimum, integer mean, maximum (microseconds) and cumulative threshold counts within each nominal two-second reporting window (strictly greater than 1000, 2000, 3000 us; overlapping counts). Zero samples means min/avg/max are zero placeholders. Measurement unchanged: ISR read-request timestamp through return from i2c_slave_write, including queue/scheduling and driver time, not physical wire duration. All write attempts included. No per-transaction logging. First window may be shorter. Compare idle Modbus and repeated live scans; SPI stays 10 MHz. Additional summary logging may itself influence timing.
+
+## v0.4.2 asynchronous statistics logging
+
+v0.4.1 bench logs showed typical service times around 20 us, recurring peaks around 11.3–11.8 ms and lifetime maximum 12458 us, with 94/94 valid and no reported protocol/TX errors through 21005 pings. UART logging in the I2C task is a hypothesis, not a confirmed cause.
+
+The priority-12 I2C task now copies a statistics snapshot to a four-entry queue with zero wait. A priority-4 logger task formats and prints the two existing summary lines. No shared protocol reads by logger. If the queue is full the new snapshot is dropped; log_dropped reports cumulative drops in subsequent delivered snapshots. Window counters reset even on a drop. Fatal error logs remain synchronous. Timing measurement and nominal two-second window unchanged; log timestamps now reflect printing rather than snapshot time. SPI, UART baud and I2C configuration unchanged. Retest idle and with Modbus traffic; compare maxima, threshold counts and log_dropped. Build and hardware validation pending.

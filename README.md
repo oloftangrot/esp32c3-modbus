@@ -1,6 +1,6 @@
 # ESP32-C3 Modbus TCP bridge
 
-Version 0.4.2 — asynchronous I2C statistics logging; build and retest pending.
+Version 0.4.2 — bench-tested development baseline with asynchronous I2C statistics logging.
 
 ESP32-C3 Mini + WIZnet W5500 over SPI. DHCP, UART0 logging, status LED and Modbus TCP (502). Static IP deferred. I2C slave enabled by default; synthetic mode selectable.
 
@@ -90,4 +90,25 @@ Existing lifetime max_service retained. Additional service_2s line reports count
 
 v0.4.1 bench logs showed typical service times around 20 us, recurring peaks around 11.3–11.8 ms and lifetime maximum 12458 us, with 94/94 valid and no reported protocol/TX errors through 21005 pings. UART logging in the I2C task is a hypothesis, not a confirmed cause.
 
-The priority-12 I2C task now copies a statistics snapshot to a four-entry queue with zero wait. A priority-4 logger task formats and prints the two existing summary lines. No shared protocol reads by logger. If the queue is full the new snapshot is dropped; log_dropped reports cumulative drops in subsequent delivered snapshots. Window counters reset even on a drop. Fatal error logs remain synchronous. Timing measurement and nominal two-second window unchanged; log timestamps now reflect printing rather than snapshot time. SPI, UART baud and I2C configuration unchanged. Retest idle and with Modbus traffic; compare maxima, threshold counts and log_dropped. Build and hardware validation pending.
+The priority-12 I2C task now copies a statistics snapshot to a four-entry queue with zero wait. A priority-4 logger task formats and prints the two existing summary lines. No shared protocol reads by logger. If the queue is full the new snapshot is dropped; log_dropped reports cumulative drops in subsequent delivered snapshots. Window counters reset even on a drop. Fatal error logs remain synchronous. Timing measurement and nominal two-second window unchanged; log timestamps now reflect printing rather than snapshot time. SPI, UART baud and I2C configuration unchanged. Retest idle and with Modbus traffic; compare maxima, threshold counts and log_dropped. Build and bench timing validation completed; see below.
+
+## v0.4.2 validation (2026-12-25)
+
+ESP-IDF 6.1.1 build passed on Windows; ESP32-C3 rev v0.3 boot and bench operation confirmed. The owner accepted v0.4.2 as the stable development baseline, without further timing optimization.
+
+| Metric | v0.4.1 baseline | v0.4.2 idle reference | v0.4.2 subsequent run |
+|---|---:|---:|---:|
+| Pings since boot at end | 21005 | 15488 | 7053 |
+| Typical quiet-window mean (us) | 20–21 | 20–21 | 20–21 |
+| Lifetime maximum (us) | 12458 | 4118 | 1254 |
+| Valid registers after acquisition | 94/94 | 94/94 | 94/94 |
+| Reported protocol/TX errors | 0 | 0 | 0 |
+| Dropped statistics snapshots | Not measured | 0 | 0 |
+
+Idle reference: last log at 202.761 s, 85 register cycles. One sample above 1 ms in the first supplied window; subsequent windows had maxima no greater than 871 us. The 4118 us early peak remains unexplained. Subsequent run after reboot: last log at 92.481 s, 38 cycles, DHCP and Modbus listener ready at 3.341 s, 94/94 valid at 4.271 s. No samples above 2 ms. Period means reached 95 us during portions of the run and returned to about 20 us. Exact Modbus request timestamps and client-side results were not included in this timing log, so correlation with traffic and separate end-to-end regression in this version are not established by the log alone.
+
+Recurring 11–12 ms peaks were absent in both v0.4.2 runs, strongly supporting (but not proving) the UART logging hypothesis. Keep the separate logger and timing diagnostics. SPI remains 10 MHz; do not increase with the existing long Molex wiring. Long-term stability, synthetic regression, separate live FC03/FC16 and real pump validation remain pending.
+
+### Monitor logging during continuous tests
+
+In ESP-IDF Monitor, Ctrl+T then Ctrl+L toggles logging to a file; Ctrl+T then Ctrl+Y toggles terminal output. Keep the monitor connected to avoid resetting the ESP and losing cumulative statistics. Record client test start/stop times separately when correlating Modbus load with I2C timing. Monitor reconnection may reset the board; use the installed monitor's help to check no-reset options and note that UART adapter DTR/RTS behavior can still affect reset.

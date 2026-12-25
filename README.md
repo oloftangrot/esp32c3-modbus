@@ -1,12 +1,12 @@
 # ESP32-C3 Modbus TCP bridge
 
-Version 0.3.0 — Thermia register emulation over Modbus TCP; build and hardware validation pending.
+Version 0.4.0 — Thermia I2C slave; C3 build and hardware validation pending.
 
-ESP32-C3 Mini + WIZnet W5500 over SPI. DHCP, UART0 logging, status LED and Modbus TCP (502). Static IP and I2C slave are deferred. I2C pins are reserved, not driven.
+ESP32-C3 Mini + WIZnet W5500 over SPI. DHCP, UART0 logging, status LED and Modbus TCP (502). Static IP deferred. I2C slave enabled by default; synthetic mode selectable.
 
 | Signal | GPIO |
 |---|---:|
-| SDA / SCL (reserved) | 0 / 1 |
+| SDA / SCL | 0 / 1 |
 | W5500 INT | 3 |
 | SCLK / MISO / MOSI / CS | 4 / 5 / 6 / 7 |
 | LED (WS2812 assumed, configurable) | 8 |
@@ -35,9 +35,9 @@ Existing sdkconfig may retain 2 MB: select 4 MB flash in menuconfig. Verify actu
     python3 tools/modbus_test.py --host 192.168.2.235 read
     python3 tools/modbus_test.py --host 192.168.2.235 test
 
-Replace IP as needed. Port 502. Zero-based addresses match Thermia raw register addresses. FC03 and FC04 expose the same 94-register RAM table; FC06/16 modify synthetic values only. All other addresses (including six excluded service/reset/display addresses) return exception 02; a multi-register operation crossing a gap is rejected in full. Values are raw 16-bit words, signed values use two's complement. Writes are volatile. Unit ID echoed, not filtered. One active client at a time, 10 s socket timeout. No authentication: trusted LAN only. Test writes and restores registers 0x05–0x07; also tests rejected writes crossing a gap. Run with --defaults immediately after reboot to verify all synthetic defaults.
+The read/test commands above are for synthetic mode only. Replace IP as needed. Port 502. Zero-based addresses match Thermia raw register addresses. FC03 and FC04 expose the same 94-register RAM table; FC06/16 modify synthetic values only. All other addresses (including six excluded service/reset/display addresses) return exception 02; a multi-register operation crossing a gap is rejected in full. Values are raw 16-bit words, signed values use two's complement. Writes are volatile. Unit ID echoed, not filtered. One active client at a time, 10 s socket timeout. No authentication: trusted LAN only. Test writes and restores registers 0x05–0x07; also tests rejected writes crossing a gap. Run with --defaults immediately after reboot to verify all synthetic defaults.
 
-Register source: [Thermia register map](https://github.com/oloftangrot/esp32h2-zigbee-thermia/blob/main/docs/register_map.csv) (blob 3ac88d5ebd73db72abea1263229815aa73667a7b90848b4ba15d575261dcfa14); copied to docs/register_map.csv. Defaults cross-checked against Arduino simulator register_defaults.h (blob dba3124d98cfa201ae0cb729c721cc2bd63287d3b260c8eb67ca16d6c345b4a1). All 94 unique known_poll=yes addresses included; aliases share a word. Values and meanings are not verified on the actual pump. No I2C traffic in this version. SPI remains 10 MHz by default; do not increase for this wiring.
+Register source: [Thermia register map](https://github.com/oloftangrot/esp32h2-zigbee-thermia/blob/main/docs/register_map.csv) (blob 3ac88d5ebd73db72abea1263229815aa73667a7b90848b4ba15d575261dcfa14); copied to docs/register_map.csv. Defaults cross-checked against Arduino simulator register_defaults.h (blob dba3124d98cfa201ae0cb729c721cc2bd63287d3b260c8eb67ca16d6c345b4a1). All 94 unique known_poll=yes addresses included; aliases share a word. Values and meanings are not verified on the actual pump. No I2C traffic in synthetic mode. SPI remains 10 MHz by default; do not increase for this wiring.
 
 ## v0.1.0 validation (2026-12-24)
 
@@ -57,7 +57,21 @@ Retest with power off, disconnect all W5500 wires, then power up. Expect W5500 i
 
 Owner confirmed missing W5500 reports invalid version and resources released, with no recurring errors in supplied log; normal operation restored after reconnect. Fast red LED not separately confirmed.
 
+## v0.3.0 validation (2026-12-25)
+
+Windows PowerShell with pymodbus 3.8.6: all 94 defaults, FC03/04/06/16, gaps and atomic rejection passed. pymodbus 3.17 rejected slave keyword; use pinned requirements. Reboot restoration and long-term stability not separately verified.
+
+## v0.4.0 I2C bench test
+
+Menuconfig > Thermia interface > Enable Thermia I2C slave (default enabled). Disable for v0.3 regression tests. UNO is master at 100 kHz, nominal 13 ms ping, C3 slave 0x2E. Use bidirectional level shifter and pull-ups on both voltage domains, common ground; never connect UNO 5 V directly to C3. Start master after C3 ready. Protocol copied from esp32h2-zigbee-thermia firmware/esp32h2/main/thermia_protocol.c and .h. C3 slave timing/driver behavior is not yet verified.
+
+    python3 tools/modbus_test.py --host 192.168.2.235 live
+
+FC03/04 read same received raw values; FC06/16 return exception 01. Known registers without a reply or with link down return exception 04; unknown addresses return 02. Link timeout 1 s, invalidates all samples; while link is up last received values are retained even if individual replies stop (per-register expiry deferred). UART summary every 2 s. On queue overflow or TX failure, logical I2C processing stops and data becomes unavailable; restart required, Ethernet remains active; physical bus may remain stretched until restart. LED continues to indicate Ethernet only. No pump writes. Live scan returns exit 2 if not all registers available. Do not run live command in synthetic mode (it tests FC06 rejection).
+
+Test with UNO stopped, then START, wait for 94/94, run live scan, change simulator value (SET), verify readback, STOP and verify unavailable, START and verify recovery. Also test synthetic mode separately.
+
 ## Roadmap
 
 - v0.3: shared Thermia register table and Modbus emulation (implemented)
-- v0.4: C3 I2C slave at 0x2E, Arduino UNO master, receive raw register values and track validity; concurrency and stability testing. No pump control.
+- v0.4: C3 I2C slave implemented; bench verification pending. No pump control.

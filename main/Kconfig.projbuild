@@ -59,3 +59,9 @@ config APP_LED_ACTIVE_LOW
     bool "LED active low"
     default y
 endmenu
+
+menu "Thermia interface"
+config APP_THERMIA_I2C
+    bool "Enable Thermia I2C slave (read-only Modbus)"
+    default y
+endmenu

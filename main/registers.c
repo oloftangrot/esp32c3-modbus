@@ -1,4 +1,5 @@
 #include "registers.h"
+#include "sdkconfig.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "esp_err.h"
@@ -104,13 +105,16 @@ _Static_assert(sizeof(defaults)/sizeof(defaults[0]) == 94, "Thermia register cou
 static uint16_t values[NREG];
 static bool valid[NREG];
 static SemaphoreHandle_t mutex;
+static bool received[NREG], link_up;
 void registers_init(void)
 {
     mutex = xSemaphoreCreateMutex();
     ESP_ERROR_CHECK(mutex ? ESP_OK : ESP_ERR_NO_MEM);
     for (unsigned i=0; i<sizeof(defaults)/sizeof(defaults[0]); ++i) {
         valid[defaults[i].address] = true;
+        #ifndef CONFIG_APP_THERMIA_I2C
         values[defaults[i].address] = defaults[i].value;
+#endif
     }
 }
 static bool range_valid(unsigned a, unsigned n)
@@ -119,17 +123,45 @@ static bool range_valid(unsigned a, unsigned n)
     for (unsigned i=0; i<n; ++i) if (!valid[a+i]) return false;
     return true;
 }
-bool registers_read(unsigned a, unsigned n, uint16_t *out)
+unsigned registers_read_status(unsigned a, unsigned n, uint16_t *out)
 {
-    if (!range_valid(a,n)) return false;
+    if (!range_valid(a,n)) return 2;
     xSemaphoreTake(mutex,portMAX_DELAY);
+#ifdef CONFIG_APP_THERMIA_I2C
+    if (!link_up) { xSemaphoreGive(mutex); return 4; }
+    for (unsigned i=0; i<n; ++i) {
+        if (!received[a+i]) { xSemaphoreGive(mutex); return 4; }
+    }
+#endif
     memcpy(out,values+a,n*sizeof(*out));
     xSemaphoreGive(mutex);
-    return true;
+    return 0;
+}
+bool registers_read(unsigned a, unsigned n, uint16_t *out)
+{
+    return registers_read_status(a,n,out)==0;
+}
+void registers_receive(unsigned a, uint16_t value)
+{
+    if (!range_valid(a,1)) return;
+    xSemaphoreTake(mutex,portMAX_DELAY);
+    values[a]=value;
+    received[a]=true;
+    xSemaphoreGive(mutex);
+}
+void registers_link(bool up)
+{
+    xSemaphoreTake(mutex,portMAX_DELAY);
+    if (!up) memset(received,0,sizeof(received));
+    link_up=up;
+    xSemaphoreGive(mutex);
 }
 bool registers_write(unsigned a, unsigned n, const uint16_t *in)
 {
     if (!range_valid(a,n)) return false;
+#ifdef CONFIG_APP_THERMIA_I2C
+    return false;
+#endif
     xSemaphoreTake(mutex,portMAX_DELAY);
     memcpy(values+a,in,n*sizeof(*in));
     xSemaphoreGive(mutex);

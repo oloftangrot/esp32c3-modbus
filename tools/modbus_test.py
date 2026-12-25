@@ -28,7 +28,7 @@ def main():
     p.add_argument("--port", type=int, default=502)
     p.add_argument("--timeout", type=float, default=3)
     p.add_argument("--defaults", action="store_true", help="Require boot defaults (before writes)")
-    p.add_argument("command", choices=["ping", "read", "test"])
+    p.add_argument("command", choices=["ping", "read", "test", "live"])
     a = p.parse_args()
     if a.command == "ping":
         start = time.monotonic()
@@ -53,6 +53,23 @@ def main():
     try:
         if not c.connect():
             raise RuntimeError("Connection failed")
+        if a.command == "live":
+            available = 0
+            for addr, (_, name) in sorted(expected.items()):
+                r = c.read_input_registers(addr, count=1, slave=1)
+                if r.isError():
+                    if getattr(r, "exception_code", None) != 4:
+                        raise RuntimeError(str(r))
+                    print(f"0x{addr:02X} {name:32} unavailable")
+                    continue
+                raw = r.registers[0]
+                print(f"0x{addr:02X} {name:32} 0x{raw:04X} unsigned={raw} signed={raw if raw < 32768 else raw-65536}")
+                available += 1
+            r = c.write_register(5, 123, slave=1)
+            if not r.isError() or getattr(r, "exception_code", None) != 1:
+                raise RuntimeError("Expected read-only I2C mode")
+            print(f"Live scan: {available}/94 available; FC06 rejected")
+            return 0 if available == 94 else 2
         for addr, (default, name) in sorted(expected.items()):
             raw = read(addr)[0]
             equal(read(addr, input_table=True), [raw])

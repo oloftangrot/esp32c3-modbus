@@ -18,6 +18,9 @@ static size_t process(const uint8_t *p, size_t n, uint8_t *out)
 {
     uint8_t fc = p[0];
     if (fc != 3 && fc != 4 && fc != 6 && fc != 16) return exception(out, fc, 1);
+#ifdef CONFIG_APP_THERMIA_I2C
+    if (fc == 6 || fc == 16) return exception(out,fc,1);
+#endif
     if (n < 5 || (fc != 16 && n != 5)) return exception(out, fc, 3);
     unsigned a = get16(p+1), q = get16(p+3);
     if (fc == 6) {
@@ -34,7 +37,8 @@ static size_t process(const uint8_t *p, size_t n, uint8_t *out)
         if (!registers_write(a,q,regs)) return exception(out,fc,2);
         memcpy(out,p,5); return 5;
     }
-    if (!registers_read(a,q,regs)) return exception(out,fc,2);
+    unsigned status = registers_read_status(a,q,regs);
+    if (status) return exception(out,fc,status);
     out[0]=fc; out[1]=2*q;
     for (unsigned i=0; i<q; ++i) put16(out+2+2*i,regs[i]);
     return 2+2*q;

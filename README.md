@@ -1,6 +1,6 @@
 # ESP32-C3 Modbus TCP bridge
 
-Version 0.4.0 — Thermia I2C slave; C3 build and hardware validation pending.
+Version 0.4.1 — I2C service timing diagnostics; build and retest pending.
 
 ESP32-C3 Mini + WIZnet W5500 over SPI. DHCP, UART0 logging, status LED and Modbus TCP (502). Static IP deferred. I2C slave enabled by default; synthetic mode selectable.
 
@@ -63,7 +63,7 @@ Windows PowerShell with pymodbus 3.8.6: all 94 defaults, FC03/04/06/16, gaps and
 
 ## v0.4.0 I2C bench test
 
-Menuconfig > Thermia interface > Enable Thermia I2C slave (default enabled). Disable for v0.3 regression tests. UNO is master at 100 kHz, nominal 13 ms ping, C3 slave 0x2E. Use bidirectional level shifter and pull-ups on both voltage domains, common ground; never connect UNO 5 V directly to C3. Start master after C3 ready. Protocol copied from esp32h2-zigbee-thermia firmware/esp32h2/main/thermia_protocol.c and .h. C3 slave timing/driver behavior is not yet verified.
+Menuconfig > Thermia interface > Enable Thermia I2C slave (default enabled). Disable for v0.3 regression tests. UNO is master at 100 kHz, nominal 13 ms ping, C3 slave 0x2E. Use bidirectional level shifter and pull-ups on both voltage domains, common ground; never connect UNO 5 V directly to C3. Start master after C3 ready. Protocol copied from esp32h2-zigbee-thermia firmware/esp32h2/main/thermia_protocol.c and .h. C3 slave communication verified in v0.4.0 bench tests.
 
     python3 tools/modbus_test.py --host 192.168.2.235 live
 
@@ -74,4 +74,14 @@ Test with UNO stopped, then START, wait for 94/94, run live scan, change simulat
 ## Roadmap
 
 - v0.3: shared Thermia register table and Modbus emulation (implemented)
-- v0.4: C3 I2C slave implemented; bench verification pending. No pump control.
+- v0.4: C3 I2C slave implemented; bench verification passed in v0.4.0. No pump control.
+
+## v0.4.0 validation (2026-12-25)
+
+All five bench tests passed: boot without UNO, I2C acquisition 94/94, live Modbus scan and FC06 rejection, dynamic SET values 0x00=-12, 0x05=42, 0x68=65000, STOP invalidation 0/94 and START recovery 94/94. At 1884 pings, no exhausted, malformed, unexpected or TX errors were reported; lifetime maximum service time 3125 us. Long-term, synthetic regression, separate live FC03/FC16 and real pump tests remain pending.
+
+For the specific bench level shifter, owner instructs not to connect a separate 3.3 V supply and notes ground terminals are internally common. This is module-specific, not general wiring advice; verify actual voltage levels and maintain a common ground.
+
+## v0.4.1 timing diagnostics
+
+Existing lifetime max_service retained. Additional service_2s line reports count, minimum, integer mean, maximum (microseconds) and cumulative threshold counts within each nominal two-second reporting window (strictly greater than 1000, 2000, 3000 us; overlapping counts). Zero samples means min/avg/max are zero placeholders. Measurement unchanged: ISR read-request timestamp through return from i2c_slave_write, including queue/scheduling and driver time, not physical wire duration. All write attempts included. No per-transaction logging. First window may be shorter. Compare idle Modbus and repeated live scans; SPI stays 10 MHz. Additional summary logging may itself influence timing.

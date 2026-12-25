@@ -48,6 +48,9 @@ static void run(void *arg)
     (void)arg;
     bool link=false, failed=false;
     uint32_t tx_errors=0,max_service=0;
+    uint32_t samples=0, min_service=UINT32_MAX, window_max=0;
+    uint32_t over1=0, over2=0, over3=0;
+    uint64_t sum_service=0;
     int64_t next_log=0;
     for (;;) {
         event_t e;
@@ -77,6 +80,13 @@ static void run(void *arg)
             esp_err_t err=i2c_slave_write(slave,&byte,1,&written,10);
             uint32_t elapsed=(uint32_t)(esp_timer_get_time()-e.stamp);
             if(elapsed>max_service) max_service=elapsed;
+            samples++;
+            sum_service+=elapsed;
+            if(elapsed<min_service) min_service=elapsed;
+            if(elapsed>window_max) window_max=elapsed;
+            over1+=(elapsed>1000);
+            over2+=(elapsed>2000);
+            over3+=(elapsed>3000);
             if(err==ESP_OK && written==1) thermia_read_loaded(&protocol,byte,esp_timer_get_time());
             else { tx_errors++; failed=true; registers_link(false); ESP_LOGE(TAG,"TX failed: %s bytes=%" PRIu32,esp_err_to_name(err),written); }
         }
@@ -84,6 +94,10 @@ static void run(void *arg)
             unsigned valid=0;
             for(unsigned i=0;i<THERMIA_POLL_COUNT;i++) valid+=protocol.registers[i].valid;
             ESP_LOGI(TAG,"link=%s valid=%u/94 pings=%" PRIu32 " reads=%" PRIu32 " requests=%" PRIu32 " data=%" PRIu32 " exhausted=%" PRIu32 " malformed=%" PRIu32 " unexpected=%" PRIu32 " cycles=%" PRIu32 " tx_err=%" PRIu32 " max_service=%" PRIu32 "us",link?"UP":"DOWN",valid,protocol.pings,protocol.reads,protocol.requests,protocol.data_frames,protocol.exhausted,protocol.malformed,protocol.unexpected,protocol.cycles,tx_errors,max_service);
+            ESP_LOGI(TAG,"service_2s n=%" PRIu32 " min=%" PRIu32 " avg=%" PRIu32 " max=%" PRIu32 "us gt1000=%" PRIu32 " gt2000=%" PRIu32 " gt3000=%" PRIu32,
+                     samples,samples?min_service:0,samples?(uint32_t)(sum_service/samples):0,window_max,over1,over2,over3);
+            samples=0; min_service=UINT32_MAX; window_max=0;
+            sum_service=0; over1=0; over2=0; over3=0;
             next_log=now+2000000;
         }
     }
